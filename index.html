@@ -1,311 +1,55 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Lore Screen</title>
-  <style>
-    :root{
-      --glass: rgba(10, 10, 14, 0.55);
-      --glass2: rgba(255,255,255,0.08);
-      --text: rgba(255,255,255,0.92);
-      --muted: rgba(255,255,255,0.72);
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lore</title>
 
-    html, body {
-      height: 100%;
-      margin: 0;
-      background: #05050a;
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      overflow: hidden;
-    }
+<style>
+html,body{
+    margin:0;
+    height:100%;
+    background:#000;
+    overflow:hidden;
+    font-family:Arial, sans-serif;
+}
 
-    /* Background blur layer */
-    .bg {
-      position: fixed;
-      inset: 0;
-      background-image: url("img.png");
-      background-size: cover;
-      background-position: center;
-      filter: blur(26px) saturate(1.1) brightness(0.85);
-      transform: scale(1.08);
-      opacity: 0.95;
-    }
+/* Background flou */
+.bg{
+    position:fixed;
+    inset:0;
+    background:url("img.png") center/cover no-repeat;
+    filter:blur(35px) brightness(0.6);
+    transform:scale(1.1);
+}
 
-    /* A subtle vignette / grain vibe */
-    .bg::after{
-      content:"";
-      position:absolute;
-      inset:0;
-      background:
-        radial-gradient(closest-side at 50% 40%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 70%, rgba(0,0,0,0.75) 100%),
-        linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.55));
-      pointer-events:none;
-    }
+/* Image principale */
+.container{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
 
-    /* Foreground image (no distortion) */
-    .frame {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      padding: clamp(10px, 2vw, 26px);
-    }
-
-    img.hero {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain; /* keeps full image visible */
-      border-radius: 18px;
-      box-shadow:
-        0 20px 80px rgba(0,0,0,0.65),
-        0 0 0 1px rgba(255,255,255,0.06) inset;
-      background: rgba(0,0,0,0.12);
-    }
-
-    /* Loading overlay */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      pointer-events: none; /* click-through */
-    }
-    .overlay.show { display: flex; }
-
-    .card {
-      width: min(680px, 92vw);
-      border-radius: 22px;
-      padding: 18px 18px 16px;
-      background: var(--glass);
-      box-shadow: 0 24px 90px rgba(0,0,0,0.55);
-      border: 1px solid rgba(255,255,255,0.08);
-      backdrop-filter: blur(10px);
-    }
-
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.10) inset;
-      flex: 0 0 auto;
-    }
-    .dot::before{
-      content:"";
-      position:absolute;
-      inset:-60%;
-      background: conic-gradient(from 180deg, rgba(255,255,255,0) 0 35%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 65% 100%);
-      animation: spin 1.1s linear infinite;
-      opacity: 0.85;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .title {
-      font-weight: 750;
-      letter-spacing: 0.2px;
-      font-size: 18px;
-      margin: 0;
-    }
-    .sub {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.35;
-    }
-
-    .meta {
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .pill{
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 999px;
-      padding: 8px 10px;
-      font-size: 13px;
-      color: rgba(255,255,255,0.86);
-      box-shadow: 0 0 0 1px rgba(0,0,0,0.12) inset;
-    }
-
-    .small {
-      font-size: 12px;
-      color: rgba(255,255,255,0.62);
-      margin-top: 10px;
-    }
-  </style>
+img{
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+    border-radius:18px;
+    box-shadow:0 25px 80px rgba(0,0,0,0.7);
+}
+</style>
 </head>
+
 <body>
-  <div class="bg" aria-hidden="true"></div>
 
-  <div class="frame">
-    <img class="hero" src="img.png" alt="Lore image" />
-  </div>
+<div class="bg"></div>
 
-  <div id="overlay" class="overlay">
-    <div class="card">
-      <div class="row">
-        <div class="dot" aria-hidden="true"></div>
-        <div>
-          <p class="title" id="ovTitle">Chargement en cours…</p>
-          <p class="sub" id="ovSub">Ça arrive bientôt. Prépare-toi.</p>
-        </div>
-      </div>
+<div class="container">
+    <img src="img.png" alt="Lore Image">
+</div>
 
-      <div class="meta">
-        <div class="pill" id="whenPill">Heure prévue : —</div>
-        <div class="pill" id="countPill">Temps restant : —</div>
-      </div>
-
-      <div class="small" id="hint">
-        (Basé sur <b>load.txt</b>. Si le fichier disparaît ou est vide, l’overlay s’enlève.)
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // ---- Config
-    const LOAD_URL = "load.txt";
-    const CHECK_EVERY_MS = 3000;
-
-    // Format attendu dans load.txt : "03/03/26 13:47"
-    function parseDDMMYY_HHMM(text) {
-      const m = text.trim().match(/^(\d{2})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})$/);
-      if (!m) return null;
-      const dd = Number(m[1]);
-      const mm = Number(m[2]);
-      const yy = Number(m[3]); // 00..99
-      const HH = Number(m[4]);
-      const MI = Number(m[5]);
-
-      // Règle simple: 00-69 => 2000-2069, 70-99 => 1970-1999 (modifiable si tu veux)
-      const fullYear = (yy <= 69) ? (2000 + yy) : (1900 + yy);
-
-      // Interprété en heure locale du PC (si tu veux forcer Europe/Paris, dis-moi et je te fais une version).
-      const d = new Date(fullYear, mm - 1, dd, HH, MI, 0, 0);
-
-      // Validation basique (Date peut "corriger" une date invalide)
-      if (d.getFullYear() !== fullYear || d.getMonth() !== (mm - 1) || d.getDate() !== dd) return null;
-
-      return d;
-    }
-
-    function pad2(n){ return String(n).padStart(2, "0"); }
-
-    function formatDateFR(d){
-      return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${String(d.getFullYear()).slice(-2)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-    }
-
-    function formatCountdown(ms){
-      if (ms <= 0) return "00:00";
-      const totalSec = Math.floor(ms / 1000);
-      const s = totalSec % 60;
-      const totalMin = Math.floor(totalSec / 60);
-      const m = totalMin % 60;
-      const h = Math.floor(totalMin / 60);
-
-      if (h > 0) return `${h}h ${pad2(m)}m ${pad2(s)}s`;
-      return `${pad2(m)}m ${pad2(s)}s`;
-    }
-
-    const overlay = document.getElementById("overlay");
-    const whenPill = document.getElementById("whenPill");
-    const countPill = document.getElementById("countPill");
-    const ovTitle = document.getElementById("ovTitle");
-    const ovSub = document.getElementById("ovSub");
-
-    let scheduledDate = null;
-    let hasLoadFile = false;
-
-    async function checkLoadFile(){
-      try{
-        const res = await fetch(LOAD_URL, { cache: "no-store" });
-        if (!res.ok) {
-          hasLoadFile = false;
-          scheduledDate = null;
-          return;
-        }
-        const txt = await res.text();
-        const date = parseDDMMYY_HHMM(txt);
-        if (!date) {
-          // fichier présent mais format invalide/vide => on garde overlay avec info
-          hasLoadFile = true;
-          scheduledDate = null;
-          return;
-        }
-        hasLoadFile = true;
-        scheduledDate = date;
-      } catch(e){
-        // Si pas de serveur / CORS / offline: on n'affiche rien
-        hasLoadFile = false;
-        scheduledDate = null;
-      }
-    }
-
-    function updateOverlay(){
-      if (!hasLoadFile) {
-        overlay.classList.remove("show");
-        return;
-      }
-
-      // load.txt existe => overlay visible
-      overlay.classList.add("show");
-
-      if (!scheduledDate) {
-        ovTitle.textContent = "Chargement en cours…";
-        ovSub.textContent = "Mise à jour en préparation. (Format attendu: JJ/MM/AA HH:MM)";
-        whenPill.textContent = "Heure prévue : invalide/—";
-        countPill.textContent = "Temps restant : —";
-        return;
-      }
-
-      const now = new Date();
-      const diff = scheduledDate.getTime() - now.getTime();
-
-      whenPill.textContent = "Heure prévue : " + formatDateFR(scheduledDate);
-
-      if (diff > 0) {
-        ovTitle.textContent = "Chargement en cours…";
-        ovSub.textContent = "Ça va bientôt arriver.";
-        countPill.textContent = "Temps restant : " + formatCountdown(diff);
-      } else {
-        // L'heure est passée => on enlève l'overlay (l'image reste)
-        overlay.classList.remove("show");
-      }
-    }
-
-    // Loop
-    async function main(){
-      await checkLoadFile();
-      updateOverlay();
-
-      // Poll fichier
-      setInterval(async () => {
-        await checkLoadFile();
-        updateOverlay();
-      }, CHECK_EVERY_MS);
-
-      // Maj countdown fluide
-      setInterval(() => {
-        updateOverlay();
-      }, 250);
-    }
-
-    main();
-  </script>
 </body>
 </html>
